@@ -1,0 +1,9 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+
+data/*
+project/training/models/*
+project/training/test/jsons
+opensltile.py
