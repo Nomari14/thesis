@@ -1,10 +1,4 @@
-import torch  # pytorch basic package
-from  comet_ml import Experiment
-
-experiment = Experiment(
-    api_key="9KIYJfT2UkG4oxOeqq7FpkbId",
-    project_name="training",
-)
+import torch
 
 # training procedure for a single epoch
 def train(train_dataloader, model, optimizer, logging_frequency, device):

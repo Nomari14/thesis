@@ -172,5 +172,11 @@
         "f1_score": 0.5481481481481482,
         "precision": 0.4959785522788204,
         "recall": 0.6125827814569537
+    },
+    "Model: uj 25best_conv_general, Test: general, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.4096662830840046,
+        "precision": 0.3961424332344214,
+        "recall": 0.42414614773629866
     }
 }

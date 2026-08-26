@@ -6,3 +6,4 @@ __pycache__/
 data/*
 project/training/models/*
 project/training/test/jsons
+project/inference/plots/*

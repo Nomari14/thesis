@@ -16,7 +16,6 @@ import numpy as np
 from tqdm import tqdm
 import json
 from train import train
-from test3 import run_midog_evaluation
 from torchvision.utils import draw_segmentation_masks, draw_bounding_boxes
 from torchvision.io import read_image
 from torchvision.transforms.functional import to_pil_image
@@ -32,13 +31,11 @@ from torchmetrics.detection.mean_ap import MeanAveragePrecision
 from sklearn.model_selection import train_test_split
 from torch.utils.data import WeightedRandomSampler
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-from project.prepocess.opensltile_noCross import WSITile, get_transform
+from project.prepocess.opensltile import WSITile, get_transform
+from project.inference.test import run_midog_evaluation
 
 # Comet experiment initialization
-experiment = Experiment(
-    api_key="9KIYJfT2UkG4oxOeqq7FpkbId",
-    project_name="mitodest"
-)
+experiment = Experiment(project_name="mitodest")
 
 # Select tumor type: 0 - breast cancer, 1 - human melanoma, 2 - neuroendocrine tumor, 3 - general
 tumour_types = ["human_breast_cancer", "human_melanoma", "human_neuroendocrine_tumor", "general"]
@@ -48,7 +45,7 @@ tumour_id = 2
 resNet = True
 
 model_type = "res" if resNet else "conv"
-model_name=f"defAnc_{model_type}_{tumour_types[tumour_id]}"
+model_name=f"{model_type}_{tumour_types[tumour_id]}"
 experiment.set_name(model_name)
 
 # match tumour_id:
@@ -187,7 +184,6 @@ if resNet:
         print(f'EPOCH {t + 1} --------------------')
 
         train_loss = train(trainLoader, model_resNet_maskRcnn, optimizer_resNet, logs, device)
-        #bbox, segm = test(t, valLoader, model_resNet_maskRcnn, device, metric)
         f1_score, precision, recall, cm = run_midog_evaluation(valLoader, model_resNet_maskRcnn, device)
 
         experiment.log_metric("ResNet_train_loss", train_loss, epoch=t + 1)

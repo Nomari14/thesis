@@ -22,14 +22,13 @@ from torchvision.models.detection.anchor_utils import AnchorGenerator
 import torchvision.transforms as transforms
 from torchmetrics.detection.mean_ap import MeanAveragePrecision
 from test import run_midog_evaluation
-from test2 import run_midog_evaluation2
 from datetime import datetime
 from torchvision.models.detection import MaskRCNN
 from torchvision.models.detection.backbone_utils import BackboneWithFPN
 from torchvision.models import (convnext_tiny, ConvNeXt_Tiny_Weights)
 from sklearn.model_selection import train_test_split
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-from project.prepocess.opensltile_noCross import WSITile, get_transform
+from project.prepocess.opensltile import WSITile, get_transform
 from project.training.models.convnext import *
 from pathlib import Path
 
@@ -42,8 +41,8 @@ experiment = Experiment(project_name="mitodest")
 
 # Select tumor type for model and test data: 0 - breast cancer, 1 - human melanoma, 2 - neuroendocrine tumor, 3 - general
 tumour_types = ["human_breast_cancer", "human_melanoma", "human_neuroendocrine_tumor", "general"]
-model_id = 3
-data_id = 1
+model_id = 0
+data_id = 2
 
 # Select model (True - ResNet, False - ConvNeXT)
 resNet = False
@@ -57,7 +56,7 @@ radius = 30
 # Setting model
 model_type= "res" if resNet else "conv"
 load_model=f"best_{model_type}_{tumour_types[model_id]}"
-name=f"ujtest_{load_model}_data_{tumour_types[data_id]}_conf{conf_threshold}" # name in the experiment
+name=f"imgtest_{load_model}_data_{tumour_types[data_id]}_conf{conf_threshold}" # name in the experiment
 
 experiment.set_name(name)
 
@@ -146,7 +145,7 @@ t0 = time.time()
 with torch.no_grad():   # disables gradients (faster + less memory)
         print(f'TEST EPOCH --------------------')
         #f1_score, precision, recall = run_midog_evaluation(testLoader, model, device, conf_threshold=conf_threshold, radius=radius)
-        f1_score, precision, recall, cm = run_midog_evaluation2(testLoader, model, device, conf_threshold=conf_threshold, radius=radius)
+        f1_score, precision, recall, cm = run_midog_evaluation(testLoader, model, device, conf_threshold=conf_threshold, radius=radius)
 
         results = {"conf_threshold": conf_threshold, "f1_score": f1_score, "precision": precision, "recall": recall}
 
@@ -174,7 +173,7 @@ if os.path.exists(f"test_results_{model_type}.json") and os.path.getsize(f"test_
 else:
     data1 = {}  # File doesn't exist or is empty
 
-data1.update({f"Model: uj{load_model}, Test: {tumour_types[data_id]}, Conf: {conf_threshold}" : results})
+data1.update({f"Model: {load_model}, Test: {tumour_types[data_id]}, Conf: {conf_threshold}" : results})
 
 with open(f"test_results_{model_type}.json", "w") as f:
     json.dump(data1, f, indent=4)
@@ -184,164 +183,85 @@ print("Testing Done!")
 
 experiment.end()
 
-# def visualize_predictions(model, dataloader, device, score_threshold=0.5, max_images=10):
-#     model.eval()
-#     shown = 0
-#
-#     with torch.no_grad():
-#         for images, targets in dataloader:
-#             images = [img.to(device) for img in images]
-#             outputs = model(images)
-#
-#             for img, output, target in zip(images, outputs, targets):
-#                 if shown >= max_images:
-#                     return
-#
-#                 img_uint8 = (img.cpu() * 255).to(torch.uint8)
-#
-#                 # --- Ground Truth ---
-#                 gt_img = img_uint8.clone()
-#                 if target["masks"].numel() > 0:
-#                     gt_img = draw_segmentation_masks(gt_img, target["masks"].bool(), alpha=0.4, colors="green")
-#                 if target["boxes"].numel() > 0:
-#                     gt_labels = [str(l.item()) for l in target["labels"]]
-#                     gt_img = draw_bounding_boxes(gt_img, target["boxes"], labels=gt_labels, colors="green", width=2)
-#
-#                 # --- Predictions ---
-#                 pred_img = img_uint8.clone()
-#                 keep = output["scores"] > score_threshold
-#
-#                 if keep.any():
-#                     boxes  = output["boxes"][keep].cpu()
-#                     labels = output["labels"][keep].cpu()
-#                     scores = output["scores"][keep].cpu()
-#
-#                     if "masks" in output:
-#                         masks = (output["masks"][keep, 0] > 0.5).cpu()
-#                         pred_img = draw_segmentation_masks(pred_img, masks, alpha=0.4, colors="red")
-#
-#                     label_strs = [f"cls:{l.item()} {s:.2f}" for l, s in zip(labels, scores)]
-#                     pred_img = draw_bounding_boxes(pred_img, boxes, labels=label_strs, colors="red", width=2)
-#
-#                 # --- Plot side by side ---
-#                 fig, axes = plt.subplots(1, 2, figsize=(12, 6))
-#
-#                 axes[0].imshow(gt_img.permute(1, 2, 0).numpy())
-#                 axes[0].set_title(f"Ground Truth | image_id: {target['image_id'].item()}")
-#                 axes[0].axis("off")
-#
-#                 axes[1].imshow(pred_img.permute(1, 2, 0).numpy())
-#                 axes[1].set_title(f"Predictions (score > {score_threshold})")
-#                 axes[1].axis("off")
-#
-#                 plt.tight_layout()
-#                 plt.savefig(f"test/pred_{target['image_id'].item()}_tile_{target['tile_x'].item()}_{target['tile_y'].item()}.png")
-#                 plt.show()
-#                 plt.close()
-#
-#                 shown += 1
-#
-# # Call it:
-# os.makedirs("results", exist_ok=True)
-# visualize_predictions(model_resNet_maskRcnn, testLoader, device, score_threshold=0.5, max_images=10)
-
 ## Visualize
 
-# model.eval()
-#
-# originals = []
-# masked_results = []
-#
-# test_dir = "plots"
-# os.makedirs(test_dir, exist_ok=True)
-#
-# # Create a list to store indices that actually have cells
-# indices_with_masks = []
-# print("indices_with_masks ")
-#
-# # Scan the dataset until we find 3 images with annotations
-# for i in range(len(test_data)):
-#     _, target = test_data[i]
-#     if len(target['labels']) > 0:  # Check if there are any boxes/masks
-#         indices_with_masks.append(i)
-#     if len(indices_with_masks) == 5:
-#          break
-#
-# indices = indices_with_masks
-# fig, axes = plt.subplots(2, 5, figsize=(20, 10))
-# fig.suptitle("neuro: e200, 50% segm overlap")
-# alpha = 0.4  # Transparency
-#
-# for fig_idx, i in enumerate(indices):
-#     image, target = test_data[i]
-#
-#     # --- Part 1: Process Ground Truth (Top Row) ---
-#     gt_img = np.array(to_pil_image(image))
-#
-#     # Ground truth 'masks' are usually [N, H, W]
-#     if 'masks' in target:
-#         for m_idx in range(len(target['masks'])):
-#             mask = target['masks'][m_idx].cpu().numpy() > 0.5
-#
-#             # Apply a Transparent Green overlay for Ground Truth
-#             roi = gt_img[mask]
-#             green_overlay = np.array([0, 255, 0], dtype=np.uint8)
-#             gt_img[mask] = (roi * (1 - alpha) + green_overlay * alpha).astype(np.uint8)
-#
-#     # --- Part 2: Process Predictions (Bottom Row) ---
-#     with torch.no_grad():
-#         output = model([image.to(device)])[0]
-#
-#         # 2. Move tensors to CPU safely
-#         boxes = output["boxes"].cpu()
-#         scores = output["scores"].cpu()
-#
-#         # 3. CRITICAL: Only analyze highly confident predictions!
-#         # Early in training, the model outputs hundreds of random background boxes.
-#         # We must filter those out, or your average size will be completely wrong.
-#         high_conf_mask = scores > 0.25
-#         confident_boxes = boxes[high_conf_mask]
-#
-#         widths = []
-#         heights = []
-#
-#         # 4. Correctly loop through individual boxes
-#         for box in confident_boxes:  # box format: [xmin, ymin, xmax, ymax]
-#             xmin, ymin, xmax, ymax = box
-#             widths.append((xmax - xmin).item())
-#             heights.append((ymax - ymin).item())
-#
-#     # 5. Calculate statistics safely (checking if we actually found boxes)
-#     if len(widths) > 0:
-#         print(f"Detected {len(widths)} confident objects in this image:")
-#         print(f"Average Width: {np.mean(widths):.1f}px")
-#         print(f"Average Height: {np.mean(heights):.1f}px")
-#         print(f"90th Percentile Size: {np.percentile(widths, 90):.1f}px")
-#     else:
-#         print("No objects were detected above 50% confidence in this image.")
-#
-#     pred_img = np.array(to_pil_image(image))
-#
-#     for p_idx in range(len(output["masks"])):
-#         if output["scores"][p_idx] > 0.2:  # Only show confident predictions
-#             mask = output["masks"][p_idx, 0].cpu().numpy() > 0.5
-#
-#             # Apply a Transparent Red overlay for Predictions
-#             roi = pred_img[mask]
-#             red_overlay = np.array([255, 0, 0], dtype=np.uint8)
-#             pred_img[mask] = (roi * (1 - alpha) + red_overlay * alpha).astype(np.uint8)
-#
-#     #--- Part 3: Plotting ---
-#     axes[0, fig_idx].imshow(gt_img)
-#     axes[0, fig_idx].set_title(f"GT Index {i} (Green)")
-#     axes[0, fig_idx].axis("off")
-#
-#     axes[1, fig_idx].imshow(pred_img)
-#     axes[1, fig_idx].set_title(f"Pred Score > 0.2 (Red)")
-#     axes[1, fig_idx].axis("off")
-#
-# plt.tight_layout()
-# filename = ("test_resNet.png")
-# plt.show()
-# #plt.savefig(os.path.join(test_dir, filename))
+model.eval()
+
+test_dir = "plots"
+os.makedirs(test_dir, exist_ok=True)
+
+# Collect 5 indices that have annotations
+indices = []
+for i in range(len(test_data)):
+    _, target = test_data[i]
+    if i in [0, 1, 22]:
+        continue
+    if len(target.get("labels", [])) > 0:
+        indices.append(i)
+    if len(indices) == 3:
+        break
+
+fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+fig.suptitle(f"{name}", fontsize=16)
+alpha = 0.35
+mask_thresh = 0.25
+box_thresh = 0.25
+
+for fig_idx, i in enumerate(indices):
+    image, target = test_data[i]
+
+    # Convert to RGB array to safely support 3-channel color blending
+    base_pil = to_pil_image(image).convert("RGB")
+    gt_img = np.array(base_pil)
+    pred_img = np.array(base_pil)
+
+    # --- Part 1: Ground Truth (Green Overlay) ---
+    if "masks" in target and len(target["masks"]) > 0:
+        for m_idx in range(len(target["masks"])):
+            mask = target["masks"][m_idx].cpu().numpy() > 0.5
+            roi = gt_img[mask]
+            green_overlay = np.array([0, 255, 0], dtype=np.uint8)
+            gt_img[mask] = (roi * (1 - alpha) + green_overlay * alpha).astype(np.uint8)
+
+    # --- Part 2: Predictions (Red Overlay & Stats) ---
+    with torch.no_grad():
+        output = model([image.to(device)])[0]
+
+        boxes = output["boxes"].cpu()
+        scores = output["scores"].cpu()
+        masks = output.get("masks", torch.empty(0)).cpu()
+
+        confident_boxes = boxes[scores > box_thresh]
+        if len(confident_boxes) > 0:
+            widths = (confident_boxes[:, 2] - confident_boxes[:, 0]).numpy()
+            heights = (confident_boxes[:, 3] - confident_boxes[:, 1]).numpy()
+            print(f"[Image {i}] Detected {len(widths)} objects (score > {box_thresh}):")
+            print(f"  Avg Width: {np.mean(widths):.1f}px | Avg Height: {np.mean(heights):.1f}px | 90th %ile: {np.percentile(widths, 90):.1f}px")
+        else:
+            print(f"[Image {i}] No objects detected above {box_thresh:.2f} confidence.")
+
+        # Apply Prediction Masks
+        for p_idx in range(len(masks)):
+            if scores[p_idx] > mask_thresh:
+                mask = (masks[p_idx, 0] > 0.5).numpy()
+                roi = pred_img[mask]
+                red_overlay = np.array([255, 255, 0], dtype=np.uint8)
+                pred_img[mask] = (roi * (1 - alpha) + red_overlay * alpha).astype(np.uint8)
+
+    # --- Part 3: Subplot Rendering ---
+    axes[0, fig_idx].imshow(gt_img)
+    axes[0, fig_idx].set_title(f"GT Index {i}")
+    axes[0, fig_idx].axis("off")
+
+    axes[1, fig_idx].imshow(pred_img)
+    axes[1, fig_idx].set_title(f"Pred (Score > {mask_thresh})")
+    axes[1, fig_idx].axis("off")
+
+plt.tight_layout()
+image_name="Img6.png"
+# Save and log figure before calling plt.show()
+save_path = os.path.join(test_dir, image_name)
+plt.savefig(save_path)
+plt.show()
+plt.close(fig)
 
