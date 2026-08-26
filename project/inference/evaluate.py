@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from tqdm import tqdm
 import json
-from train import train
 from torchvision.utils import draw_segmentation_masks, draw_bounding_boxes
 from torchvision.io import read_image
 from torchvision.transforms.functional import to_pil_image
@@ -22,7 +21,8 @@ from torchvision.models.detection.anchor_utils import AnchorGenerator
 #from project.prepocess.opensltile import WSITile
 import torchvision.transforms as transforms
 from torchmetrics.detection.mean_ap import MeanAveragePrecision
-from test3 import run_midog_evaluation
+from test import run_midog_evaluation
+from test2 import run_midog_evaluation2
 from datetime import datetime
 from torchvision.models.detection import MaskRCNN
 from torchvision.models.detection.backbone_utils import BackboneWithFPN
@@ -30,21 +30,20 @@ from torchvision.models import (convnext_tiny, ConvNeXt_Tiny_Weights)
 from sklearn.model_selection import train_test_split
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from project.prepocess.opensltile_noCross import WSITile, get_transform
+from project.training.models.convnext import *
+from pathlib import Path
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print(torch.cuda.is_available())
 
-experiment = Experiment(
-    api_key="9KIYJfT2UkG4oxOeqq7FpkbId",
-    project_name="mitodest"
-)
+experiment = Experiment(project_name="mitodest")
 
 ## Test Parameters
 
 # Select tumor type for model and test data: 0 - breast cancer, 1 - human melanoma, 2 - neuroendocrine tumor, 3 - general
 tumour_types = ["human_breast_cancer", "human_melanoma", "human_neuroendocrine_tumor", "general"]
 model_id = 3
-data_id = 0
+data_id = 1
 
 # Select model (True - ResNet, False - ConvNeXT)
 resNet = False
@@ -58,7 +57,7 @@ radius = 30
 # Setting model
 model_type= "res" if resNet else "conv"
 load_model=f"best_{model_type}_{tumour_types[model_id]}"
-name=f"test{conf_threshold}_{load_model}_data_{tumour_types[data_id]}" # name in the experiment
+name=f"ujtest_{load_model}_data_{tumour_types[data_id]}_conf{conf_threshold}" # name in the experiment
 
 experiment.set_name(name)
 
@@ -93,7 +92,6 @@ for tumor in tumour_types:
 
 anchor_generator = AnchorGenerator(
         sizes=((32,), (48,), (56,), (64,), (128,)),
-        #sizes=((24,), (32,), (48,), (56,), (64,)),
         aspect_ratios=((0.5, 1.0, 2.0),) * 5
 )
 
@@ -110,7 +108,7 @@ if resNet:
     hidden_layer = 256
     model_resNet_maskRcnn.roi_heads.mask_predictor = MaskRCNNPredictor(in_features_mask, hidden_layer, num_classes)
     model_resNet_maskRcnn = model_resNet_maskRcnn.to('cuda')
-    model_resNet_maskRcnn.load_state_dict(torch.load(f'models/resnet/{load_model}.pth'))
+    model_resNet_maskRcnn.load_state_dict(torch.load(Path(f'/storage02/noorimaria24/dev/Thesis_project/thesis_project/project/training/models/resnet/{load_model}.pth')))
     model = model_resNet_maskRcnn
 
 else:
@@ -129,7 +127,7 @@ else:
 
     model_convNet_maskRcnn = MaskRCNN(backbone, rpn_anchor_generator=anchor_generator, num_classes=num_classes, min_size=image_size, max_size=image_size)
     model_convNet_maskRcnn.to(device)
-    model_convNet_maskRcnn.load_state_dict(torch.load(f'models/convnext/{load_model}.pth'))
+    model_convNet_maskRcnn.load_state_dict(torch.load(Path(f'/storage02/noorimaria24/dev/Thesis_project/thesis_project/project/training/models/convnext/{load_model}.pth')))
     model = model_convNet_maskRcnn
 
 # # Models load
@@ -148,7 +146,7 @@ t0 = time.time()
 with torch.no_grad():   # disables gradients (faster + less memory)
         print(f'TEST EPOCH --------------------')
         #f1_score, precision, recall = run_midog_evaluation(testLoader, model, device, conf_threshold=conf_threshold, radius=radius)
-        f1_score, precision, recall, cm = run_midog_evaluation(testLoader, model, device, conf_threshold=conf_threshold, radius=radius)
+        f1_score, precision, recall, cm = run_midog_evaluation2(testLoader, model, device, conf_threshold=conf_threshold, radius=radius)
 
         results = {"conf_threshold": conf_threshold, "f1_score": f1_score, "precision": precision, "recall": recall}
 
@@ -170,15 +168,15 @@ with torch.no_grad():   # disables gradients (faster + less memory)
 
 ## Upload all test results to "test_results" JSON file inside test dir
 
-if os.path.exists("test/test_results.json") and os.path.getsize("test/test_results.json") > 0:
-    with open("test/test_results.json", "r") as f:
+if os.path.exists(f"test_results_{model_type}.json") and os.path.getsize(f"test_results_{model_type}.json") > 0:
+    with open(f"test_results_{model_type}.json", "r") as f:
             data1 = json.load(f)
 else:
     data1 = {}  # File doesn't exist or is empty
 
-data1.update({f"Model: {load_model}, Test: {tumour_types[data_id]}, Conf: {conf_threshold}" : results})
+data1.update({f"Model: uj{load_model}, Test: {tumour_types[data_id]}, Conf: {conf_threshold}" : results})
 
-with open("test/test_results.json", "w") as f:
+with open(f"test_results_{model_type}.json", "w") as f:
     json.dump(data1, f, indent=4)
 
 print(f"It took {int((time.time() - t0) / 60)} minutes." )
@@ -254,7 +252,7 @@ experiment.end()
 # originals = []
 # masked_results = []
 #
-# test_dir = "test/plots"
+# test_dir = "plots"
 # os.makedirs(test_dir, exist_ok=True)
 #
 # # Create a list to store indices that actually have cells
@@ -343,7 +341,7 @@ experiment.end()
 #     axes[1, fig_idx].axis("off")
 #
 # plt.tight_layout()
-# filename = ("test_neuro1024_resNet.png")
+# filename = ("test_resNet.png")
 # plt.show()
 # #plt.savefig(os.path.join(test_dir, filename))
 

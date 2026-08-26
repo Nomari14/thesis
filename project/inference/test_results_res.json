@@ -1,0 +1,110 @@
+{
+    "Model: best_res_general, Test: general, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.3812199036918138,
+        "precision": 0.38523925385239255,
+        "recall": 0.37728355837966643
+    },
+    "Model: best_res_general, Test: human_breast_cancer, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.4026845637583893,
+        "precision": 0.46875,
+        "recall": 0.35294117647058826
+    },
+    "Model: best_res_general, Test: human_neuroendocrine_tumor, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.20560747663551404,
+        "precision": 0.18082191780821918,
+        "recall": 0.23826714801444043
+    },
+    "Model: best_res_general, Test: human_melanoma, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.513677811550152,
+        "precision": 0.4747191011235955,
+        "recall": 0.5596026490066225
+    },
+    "Model: best_res_human_breast_cancer, Test: general, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.3251063829787234,
+        "precision": 0.35013748854262144,
+        "recall": 0.3034154090548054
+    },
+    "Model: best_res_human_breast_cancer, Test: human_breast_cancer, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.3517241379310345,
+        "precision": 0.425,
+        "recall": 0.3
+    },
+    "Model: best_res_human_breast_cancer, Test: human_neuroendocrine_tumor, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.15901060070671377,
+        "precision": 0.15570934256055363,
+        "recall": 0.1624548736462094
+    },
+    "Model: best_res_human_breast_cancer, Test: human_melanoma, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.42628205128205127,
+        "precision": 0.41304347826086957,
+        "recall": 0.44039735099337746
+    },
+    "Model: best_res_human_neuroendocrine_tumor, Test: general, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.33065164923572,
+        "precision": 0.33496332518337407,
+        "recall": 0.32644956314535345
+    },
+    "Model: best_res_human_neuroendocrine_tumor, Test: human_breast_cancer, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.32558139534883723,
+        "precision": 0.37404580152671757,
+        "recall": 0.28823529411764703
+    },
+    "Model: best_res_human_neuroendocrine_tumor, Test: human_neuroendocrine_tumor, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.22707423580786026,
+        "precision": 0.1902439024390244,
+        "recall": 0.2815884476534296
+    },
+    "Model: best_res_human_neuroendocrine_tumor, Test: human_melanoma, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.4605042016806723,
+        "precision": 0.46757679180887374,
+        "recall": 0.45364238410596025
+    },
+    "Model: best_res_human_melanoma, Test: general, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.3084702907711757,
+        "precision": 0.32854578096947934,
+        "recall": 0.2907069102462272
+    },
+    "Model: best_res_human_melanoma, Test: human_breast_cancer, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.28923582580115037,
+        "precision": 0.32774674115456237,
+        "recall": 0.25882352941176473
+    },
+    "Model: best_res_human_melanoma, Test: human_neuroendocrine_tumor, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.18848167539267013,
+        "precision": 0.18243243243243243,
+        "recall": 0.19494584837545126
+    },
+    "Model: best_res_human_melanoma, Test: human_melanoma, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.46655231560891935,
+        "precision": 0.48398576512455516,
+        "recall": 0.4503311258278146
+    },
+    "Model: ujbest_res_human_melanoma, Test: human_melanoma, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.4699828473413379,
+        "precision": 0.4875444839857651,
+        "recall": 0.45364238410596025
+    },
+    "Model: ujbest_res_human_melanoma, Test: human_neuroendocrine_tumor, Conf: 0.25": {
+        "conf_threshold": 0.25,
+        "f1_score": 0.19197207678883071,
+        "precision": 0.1858108108108108,
+        "recall": 0.19855595667870035
+    }
+}

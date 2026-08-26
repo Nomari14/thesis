@@ -36,7 +36,7 @@ def convert_to_openslide_format(input_path, output_path):
     )
 
 class WSITile(Dataset):
-    def __init__(self, root_dir, annotation_file, tile_size=256, level=0, transform=None):
+    def __init__(self, root_dir, annotation_file, tile_size=1024, level=0, transform=None):
         self.slide_paths = root_dir
         self.tile_size = tile_size
         self.level = level
