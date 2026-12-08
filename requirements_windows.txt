@@ -1,0 +1,14 @@
+torch==2.9.0
+torchvision==0.24.0
+numpy
+Pillow
+matplotlib
+scipy
+pycocotools
+opencv-python
+openslide-python
+pyvips
+comet-ml
+tqdm
+scikit-learn
+openslide-bin

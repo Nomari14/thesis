@@ -20,7 +20,6 @@ from torchvision.models.detection import MaskRCNN
 from torchvision.models.detection.anchor_utils import AnchorGenerator
 #from project.prepocess.opensltile import WSITile
 import torchvision.transforms as transforms
-from torchmetrics.detection.mean_ap import MeanAveragePrecision
 from test import run_midog_evaluation
 from datetime import datetime
 from torchvision.models.detection import MaskRCNN
@@ -41,11 +40,20 @@ experiment = Experiment(project_name="mitodest")
 
 # Select tumor type for model and test data: 0 - breast cancer, 1 - human melanoma, 2 - neuroendocrine tumor, 3 - general
 tumour_types = ["human_breast_cancer", "human_melanoma", "human_neuroendocrine_tumor", "general"]
-model_id = 0
-data_id = 2
+
+model_id = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+
+if len(sys.argv) > 2:
+    data_id = int(sys.argv[2])
+else:
+    data_id = 0
 
 # Select model (True - ResNet, False - ConvNeXT)
-resNet = False
+if len(sys.argv) > 3:
+    arg2 = sys.argv[2].strip().lower()
+    resNet = arg2 in ("true", "1", "res", "resnet")
+else:
+    resNet = True
 
 # Test specifics
 conf_threshold = 0.25
@@ -56,15 +64,17 @@ radius = 30
 # Setting model
 model_type= "res" if resNet else "conv"
 load_model=f"best_{model_type}_{tumour_types[model_id]}"
-name=f"imgtest_{load_model}_data_{tumour_types[data_id]}_conf{conf_threshold}" # name in the experiment
-
+name=f"test_{load_model}_data_{tumour_types[data_id]}_conf{conf_threshold}" # name in the experiment
+print(name)
 experiment.set_name(name)
 
 # Model Parameters
 torch.manual_seed(0)
 image_size= 1024
 num_classes = 8
-ann_file= "/storage02/noorimaria24/dev/Thesis_project/thesis_project/MIDOGpp_subtyping.json"
+#ann_file= "/storage02/noorimaria24/dev/Thesis_project/thesis_project/MIDOGpp_subtyping.json" # lables from server
+ann_file = "C:\\Users\\maria\\thesis_project1\\MIDOGpp_subtyping.json" # local
+
 COCO_CLASSES = [
     "prophase", "prometaphase", "metaphase", "anaphase", "telophase", "non-mitotic (negative)", "atypical mitotic figures"
 ]
@@ -78,7 +88,9 @@ for tumor in tumour_types:
         X_test = general_test
         break
 
-    root_dir = f"/storage02/noorimaria24/dev/Thesis_project/thesis_project/data/{tumor}"  # image paths
+    #root_dir = f"/storage02/noorimaria24/dev/Thesis_project/thesis_project/data/{tumor}" # image paths from server
+    root_dir = f"C:\\Users\\maria\\thesis_project1\\data\\{tumor}" # local
+
     slide_paths = glob(os.path.join(root_dir, "*.tiff"))
     slide_paths.sort()
 
@@ -88,6 +100,8 @@ for tumor in tumour_types:
         break
 
     general_test.extend(X_test)
+
+# Initiating models and loading saved weights  
 
 anchor_generator = AnchorGenerator(
         sizes=((32,), (48,), (56,), (64,), (128,)),
@@ -129,12 +143,6 @@ else:
     model_convNet_maskRcnn.load_state_dict(torch.load(Path(f'/storage02/noorimaria24/dev/Thesis_project/thesis_project/project/training/models/convnext/{load_model}.pth')))
     model = model_convNet_maskRcnn
 
-# # Models load
-# model_convNet_maskRcnn.load_state_dict(torch.load(f'models/{conv_model}'))
-# model_resNet_maskRcnn.load_state_dict(torch.load(f'models/{res_model}'))
-#
-# model = model_resNet_maskRcnn if resNet else model_convNet_maskRcnn
-
 
 test_data = WSITile(X_test, ann_file, tile_size=1024, transform=transforms.ToTensor())
 testLoader = DataLoader(test_data, batch_size=6, shuffle=False, collate_fn=lambda x: tuple(zip(*x)))
@@ -142,9 +150,8 @@ testLoader = DataLoader(test_data, batch_size=6, shuffle=False, collate_fn=lambd
 model.eval()
 t0 = time.time()
 
-with torch.no_grad():   # disables gradients (faster + less memory)
+with torch.no_grad():   # disables gradients
         print(f'TEST EPOCH --------------------')
-        #f1_score, precision, recall = run_midog_evaluation(testLoader, model, device, conf_threshold=conf_threshold, radius=radius)
         f1_score, precision, recall, cm = run_midog_evaluation(testLoader, model, device, conf_threshold=conf_threshold, radius=radius)
 
         results = {"conf_threshold": conf_threshold, "f1_score": f1_score, "precision": precision, "recall": recall}
@@ -165,7 +172,7 @@ with torch.no_grad():   # disables gradients (faster + less memory)
         )
 
 
-## Upload all test results to "test_results" JSON file inside test dir
+# Upload all test results to test_results JSON file inside test dir
 
 if os.path.exists(f"test_results_{model_type}.json") and os.path.getsize(f"test_results_{model_type}.json") > 0:
     with open(f"test_results_{model_type}.json", "r") as f:
@@ -190,12 +197,10 @@ model.eval()
 test_dir = "plots"
 os.makedirs(test_dir, exist_ok=True)
 
-# Collect 5 indices that have annotations
+# Collect 3 indices that have annotations
 indices = []
 for i in range(len(test_data)):
     _, target = test_data[i]
-    if i in [0, 1, 22]:
-        continue
     if len(target.get("labels", [])) > 0:
         indices.append(i)
     if len(indices) == 3:
@@ -204,8 +209,8 @@ for i in range(len(test_data)):
 fig, axes = plt.subplots(2, 3, figsize=(15, 10))
 fig.suptitle(f"{name}", fontsize=16)
 alpha = 0.35
-mask_thresh = 0.25
-box_thresh = 0.25
+mask_thresh = conf_threshold
+box_thresh = conf_threshold
 
 for fig_idx, i in enumerate(indices):
     image, target = test_data[i]
@@ -215,7 +220,7 @@ for fig_idx, i in enumerate(indices):
     gt_img = np.array(base_pil)
     pred_img = np.array(base_pil)
 
-    # --- Part 1: Ground Truth (Green Overlay) ---
+    # Ground Truth (green overlay)
     if "masks" in target and len(target["masks"]) > 0:
         for m_idx in range(len(target["masks"])):
             mask = target["masks"][m_idx].cpu().numpy() > 0.5
@@ -223,7 +228,7 @@ for fig_idx, i in enumerate(indices):
             green_overlay = np.array([0, 255, 0], dtype=np.uint8)
             gt_img[mask] = (roi * (1 - alpha) + green_overlay * alpha).astype(np.uint8)
 
-    # --- Part 2: Predictions (Red Overlay & Stats) ---
+    # Predictions (red overlay)
     with torch.no_grad():
         output = model([image.to(device)])[0]
 
@@ -235,12 +240,12 @@ for fig_idx, i in enumerate(indices):
         if len(confident_boxes) > 0:
             widths = (confident_boxes[:, 2] - confident_boxes[:, 0]).numpy()
             heights = (confident_boxes[:, 3] - confident_boxes[:, 1]).numpy()
-            print(f"[Image {i}] Detected {len(widths)} objects (score > {box_thresh}):")
-            print(f"  Avg Width: {np.mean(widths):.1f}px | Avg Height: {np.mean(heights):.1f}px | 90th %ile: {np.percentile(widths, 90):.1f}px")
+            print(f"Image {i} detected {len(widths)} objects (score > {box_thresh}):")
+            print(f"Avg Width: {np.mean(widths):.2f}px | Avg Height: {np.mean(heights):.2f}px")
         else:
-            print(f"[Image {i}] No objects detected above {box_thresh:.2f} confidence.")
+            print(f"Image {i} no objects detected above {box_thresh:.2f} confidence.")
 
-        # Apply Prediction Masks
+        # Apply prediction masks
         for p_idx in range(len(masks)):
             if scores[p_idx] > mask_thresh:
                 mask = (masks[p_idx, 0] > 0.5).numpy()
@@ -248,18 +253,17 @@ for fig_idx, i in enumerate(indices):
                 red_overlay = np.array([255, 255, 0], dtype=np.uint8)
                 pred_img[mask] = (roi * (1 - alpha) + red_overlay * alpha).astype(np.uint8)
 
-    # --- Part 3: Subplot Rendering ---
+    # Subplot rendering
     axes[0, fig_idx].imshow(gt_img)
-    axes[0, fig_idx].set_title(f"GT Index {i}")
+    axes[0, fig_idx].set_title(f"Ground Truth")
     axes[0, fig_idx].axis("off")
 
     axes[1, fig_idx].imshow(pred_img)
-    axes[1, fig_idx].set_title(f"Pred (Score > {mask_thresh})")
+    axes[1, fig_idx].set_title(f"Prediction")
     axes[1, fig_idx].axis("off")
 
 plt.tight_layout()
 image_name="Img6.png"
-# Save and log figure before calling plt.show()
 save_path = os.path.join(test_dir, image_name)
 plt.savefig(save_path)
 plt.show()
