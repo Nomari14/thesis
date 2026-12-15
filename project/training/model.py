@@ -35,7 +35,7 @@ from project.prepocess.opensltile import WSITile, get_transform
 from project.inference.test import run_midog_evaluation
 
 # Comet experiment initialization
-#experiment = Experiment(project_name="mitodest")
+experiment = Experiment(project_name="mitodest")
 
 # Select tumor type: 0 - breast cancer, 1 - human melanoma, 2 - neuroendocrine tumor, 3 - general
 tumour_types = ["human_breast_cancer", "human_melanoma", "human_neuroendocrine_tumor", "general"]
@@ -50,14 +50,14 @@ else:
 
 model_type = "res" if resNet else "conv"
 model_name=f"{model_type}_{tumour_types[tumour_id]}"
-#experiment.set_name(model_name)
+experiment.set_name(model_name)
 
 # Necessary parameters
 torch.manual_seed(0)
 epochs = 300
 logs =100
 tile_size=1024
-num_classes = 8  # background + your classes
+num_classes = 8  # background + classes
 
 # Lables
 #ann_json = "/storage02/noorimaria24/dev/Thesis_project/thesis_project/MIDOGpp_subtyping.json" # labels from server
