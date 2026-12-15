@@ -17,7 +17,9 @@ A project könyvtár tartalmazza a projekt forráskódját, amely három fő ré
 ### 2.2. training:
 
 - train.py: model training algoritmus
-- modell/: resnet és convnext mappák. Üresek mert a tanítot modellek nagyon nagy méretűek
+- modell/: resnet és convnext mappák. Üresek mert a tanítot modellek nagyon nagy méretűek de elérhetők ezen a linken:
+  https://www.comet.com/noori-maria/mitodest/view/new/panels <br>
+  A tanításoknál az "Assets & Artifacts" fülnél elérhetjük a modelleket. 
 - model.py: a tanítás itt történik.
   A tanítást el lehet kezdeni a terminálból ehhez kettő paramétert kell megadni:<br>
   
@@ -41,8 +43,8 @@ A project könyvtár tartalmazza a projekt forráskódját, amely három fő ré
 ### 2.3. infernece:
 
 - test.py: itt van a tesztléshez szükséges algoritmus
-- 2 json file az én teszteléseim eredményeit tartalmazza
-- evaluate.py: itt folyik a tesztelés. A tesztelést el lehet indítani a terminálból 3 paraméter megadásával:<br>
+- 2 json file az én teszteléseim eredményeit tartalmazza (a fenti linken a test-el kezdődő experimentek a tesztjem itt is megtalálhatók a teszt eredmények + megnézhetjük a conusion matrixot)
+- - evaluate.py: itt folyik a tesztelés. A tesztelést el lehet indítani a terminálból 3 paraméter megadásával:<br>
 
         1. model ID (tanított modellek):
           0 - breast cancer,
