@@ -67,5 +67,4 @@ A project könyvtár tartalmazza a projekt forráskódját, amely három fő ré
 
 ! pyvips python csomag importálása mellett szükséges még a natív libvips könyvtár telepítése is.
 Windows esetén esetén ezen az oldalon lehet letölteni: https://github.com/libvips/libvips/releases <br>
-Majd kicsomagolás után a bin mappát a PATH környezeti válozóhoz kell adni.<br>
-A többi operációs rendzser esetében a telepítés terminálból is lehetséges.
+Majd kicsomagolás után a bin mappát a PATH környezeti válozóhoz kell adni. A többi operációs rendzser esetében a telepítés terminálból is lehetséges.
