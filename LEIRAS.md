@@ -63,8 +63,7 @@ A project könyvtár tartalmazza a projekt forráskódját, amely három fő ré
   A megfelelő modellek inicializálodnak és a tanított modellek súlyai betöltődnek majd a test.py-ban lévő algoritmust meghívva tesztelve lesznek. Eredményül Precision, Recall, F1 metrikákat és egy confusion matrix-ot kapunk, amelyek JSON fáljba lementődnek (kivéve a cm).
   A comet ML (AI observability platform) itt meg van hívva.
 
-! A model.py és az evaluate.py fájlokban az annotáció és a képek elérési útvonala az én lokális gépemhez van igazítva úgyhogy azt módosítani kell. Az annotációs fájl, MIDOGpp_subtyping.json a projekt győkérkönyvtárában található. A WSI képeket letöltésük után érdemes az üres mappákhoz igazodva elhelyezni amelyben a separating_data-py segíthet. Emellett a tumor mappa neve helyett a kódban a "tumor" válozót kell behelyetesíteni helyes működéshez.
+! A model.py és az evaluate.py fájlokban az annotáció és a képek elérési útvonala az én lokális gépemhez van igazítva, úgyhogy azokat módosítani kell. Az annotációs fájl, MIDOGpp_subtyping.json a projekt győkérkönyvtárában található. A WSI képeket letöltésük után érdemes az üres mappákhoz igazodva elhelyezni, amelyben a separating_data-py segíthet. Emellett a tumor mappa neve helyett a kódban a "tumor" válozót kell behelyetesíteni a helyes működéshez.
 
-! pyvips python csomag importálása mellett szükséges még a natív libvips könyvtár telepítése is.
-Windows esetén esetén ezen az oldalon lehet letölteni: https://github.com/libvips/libvips/releases <br>
-Majd kicsomagolás után a bin mappát a PATH környezeti válozóhoz kell adni. A többi operációs rendzser esetében a telepítés terminálból is lehetséges.
+! pyvips python csomag importálása mellett szükséges még a natív libvips könyvtár telepítése is. Windows esetén ezen az oldalon lehet letölteni: https://github.com/libvips/libvips/releases <br>
+Majd kicsomagolás után a bin mappát a PATH környezeti változóhoz kell adni. A többi operációs rendszer esetében a telepítés terminálból is megoldható.
