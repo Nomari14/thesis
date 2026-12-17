@@ -8,7 +8,7 @@ A data könyvtárön belül találjuk a tumor típusok almappáit, amelyek üres
 
 ## 2. project
 
-A project könyvtár tartalmazza a projekt forráskódját, amely három fő részre osztható: preprocess, training és inference:
+A project könyvtár tartalmazza a projekt forráskódját, amely három fő részre osztható: preprocess, training és inference.
 
 ### 2.1. preprocess:
 
@@ -19,10 +19,10 @@ A project könyvtár tartalmazza a projekt forráskódját, amely három fő ré
 - train.py: model training algoritmus
 - modell/: resnet és convnext mappák. Üresek mert a tanítot modellek nagyon nagy méretűek de elérhetők ezen a linken:
   https://www.comet.com/noori-maria/mitodest/view/new/panels <br>
-  A tanításoknál az "Assets & Artifacts" fülnél elérhetjük a modelleket. 
+  A tanításoknál az "Assets & Artifacts" fülnél elérhetjük a modelleket.
 - model.py: a tanítás itt történik.
   A tanítást el lehet kezdeni a terminálból ehhez kettő paramétert kell megadni:<br>
-  
+
       1.  tumor ID:
         0 - breast cancer,
         1 - human melanoma,
@@ -62,3 +62,10 @@ A project könyvtár tartalmazza a projekt forráskódját, amely három fő ré
   Ami történik:
   A megfelelő modellek inicializálodnak és a tanított modellek súlyai betöltődnek majd a test.py-ban lévő algoritmust meghívva tesztelve lesznek. Eredményül Precision, Recall, F1 metrikákat és egy confusion matrix-ot kapunk, amelyek JSON fáljba lementődnek (kivéve a cm).
   A comet ML (AI observability platform) itt meg van hívva.
+
+! A model.py és az evaluate.py fájlokban az annotáció és a képek elérési útvonala az én lokális gépemhez van igazítva úgyhogy azt módosítani kell. Az annotációs fájl, MIDOGpp_subtyping.json a projekt győkérkönyvtárában található. A WSI képeket letöltésük után érdemes az üres mappákhoz igazodva elhelyezni amelyben a separating_data-py segíthet. Emellett a tumor mappa neve helyett a kódban a "tumor" válozót kell behelyetesíteni helyes működéshez.
+
+! pyvips python csomag importálása mellett szükséges még a natív libvips könyvtár telepítése is.
+Windows esetén esetén ezen az oldalon lehet letölteni: https://github.com/libvips/libvips/releases <br>
+Majd kicsomagolás után a bin mappát a PATH környezeti válozóhoz kell adni.<br>
+A többi operációs rendzser esetében a telepítés terminálból is lehetséges.

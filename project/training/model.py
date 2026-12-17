@@ -5,9 +5,8 @@ import sys
 from comet_ml import Experiment
 import torch  # pytorch basic package
 import torchvision
-from torch import nn  # neural net
 from torch.optim.lr_scheduler import CosineAnnealingLR
-from torch.utils.data import DataLoader, Dataset  # to work with data
+from torch.utils.data import DataLoader  # to work with data
 from torchvision.models import ConvNeXt_Small_Weights
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 from torchvision.models.detection.mask_rcnn import MaskRCNNPredictor
@@ -29,7 +28,6 @@ from torchvision.models.detection import MaskRCNN
 from torchvision.models.detection.anchor_utils import AnchorGenerator
 import torchvision.transforms as transforms
 from sklearn.model_selection import train_test_split
-from torch.utils.data import WeightedRandomSampler
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from project.prepocess.opensltile import WSITile, get_transform
 from project.inference.test import run_midog_evaluation
